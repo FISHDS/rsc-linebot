@@ -78,7 +78,10 @@ def handle_message(event):
         line_bot_api = MessagingApi(api_client)
 
         if result is None:
-            # 格式錯誤，回覆使用說明
+            # 群組來源靜音，私聊才回使用說明
+            source_type = event.source.type
+            if source_type in ("group", "room"):
+                return
             reply = TextMessage(text=(
                 "請用以下格式傳送尺寸：\n"
                 "長*寬*高\n\n"
@@ -111,7 +114,8 @@ def handle_message(event):
             f"✅ RSC 展開圖產生完成！\n"
             f"L={int(L)} × W={int(W)} × H={int(H)} mm\n"
             f"蓋片：{top_flap} mm\n\n"
-            f"📄 下載 PDF：\n{pdf_url}"
+            f"📄 下載 PDF：\n{pdf_url}\n\n"
+            f"💡 可自定義蓋子大小，格式：\n300*200*100 蓋子115"
         ))
         line_bot_api.reply_message(
             ReplyMessageRequest(
